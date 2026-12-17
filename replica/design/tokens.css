@@ -1,0 +1,53 @@
+:root {
+  /* Core Surfaces */
+  --color-bg: #050505;
+  --color-surface: #121214;
+  --color-surface-glass: rgba(14, 14, 16, 0.38);
+  --color-surface-glass-scrolled: rgba(12, 12, 14, 0.52);
+  --color-surface-elevated: rgba(20, 20, 20, 0.40);
+  --color-surface-hover: rgba(255, 255, 255, 0.14);
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-border-input: #71717a;
+
+  /* Text */
+  --color-text: #ffffff;
+  --color-text-soft: rgba(255, 255, 255, 0.90);
+  --color-text-muted: #9ca3af;
+  --color-text-subtle: #7e8087;
+
+  /* Brand & Accents */
+  --color-accent: #f2f2f2;
+  --color-accent-hover: #ffffff;
+  --color-on-accent: #000000;
+  --color-brand-green: #8ed82c;
+  --color-star: #facc15;
+  --color-danger: #e8384f;
+  --color-success: #22c55e;
+
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Montserrat", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-card: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 30px rgba(0, 0, 0, 0.3);
+  --shadow-glass-scrolled: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 36px rgba(0, 0, 0, 0.4);
+  --shadow-pill-active: 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 16px 1px rgba(255, 255, 255, 0.18);
+  --shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 50px rgba(0, 0, 0, 0.5);
+
+  /* Motion */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-card: 500ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
