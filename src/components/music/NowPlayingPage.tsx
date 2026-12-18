@@ -101,7 +101,7 @@ export function NowPlayingPage() {
   const queuePreview = [currentEntry, ...upNext].slice(0, 7);
 
   return (
-    <main className="relative isolate min-h-screen overflow-hidden px-6 pb-24 pt-24 lg:px-12">
+    <main className="relative isolate min-h-screen overflow-hidden px-4 pb-32 pt-24 sm:px-6 lg:px-12 lg:pb-24">
       {/* Blurred background from the current track art colors */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div
@@ -206,7 +206,7 @@ export function NowPlayingPage() {
             </div>
 
             {/* Main transport controls */}
-            <div className="mt-5 flex items-center justify-center gap-3 sm:gap-5 lg:justify-start">
+            <div className="mt-5 flex items-center justify-center gap-2 sm:gap-5 lg:justify-start">
               <button
                 type="button"
                 onClick={toggleShuffle}

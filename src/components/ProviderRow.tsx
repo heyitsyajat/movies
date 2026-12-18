@@ -18,8 +18,8 @@ export function ProviderRow({ selectedProviderId, onSelectProvider }: ProviderRo
 
   return (
     <section aria-label="Browse by Provider" className="relative z-10 pt-2 pb-6">
-      <div className="px-6 lg:px-16 mb-1">
-        <h2 className="text-xl leading-7 font-semibold text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)]">
+      <div className="px-4 sm:px-6 lg:px-16 mb-1">
+        <h2 className="text-lg sm:text-xl leading-7 font-semibold text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)]">
           Browse by Provider
         </h2>
       </div>
@@ -36,7 +36,7 @@ export function ProviderRow({ selectedProviderId, onSelectProvider }: ProviderRo
 
         <div
           ref={trackRef}
-          className="carousel-edge-fade flex items-start gap-5 lg:gap-6 overflow-x-auto pt-4 pb-6 px-6 lg:px-16 scrollbar-hide"
+          className="carousel-edge-fade flex items-start gap-4 sm:gap-5 lg:gap-6 overflow-x-auto pt-4 pb-6 px-4 sm:px-6 lg:px-16 scrollbar-hide"
         >
           {PROVIDERS.map((provider) => {
             const isSelected = selectedProviderId === provider.id;

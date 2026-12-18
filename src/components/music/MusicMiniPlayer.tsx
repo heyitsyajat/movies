@@ -61,7 +61,7 @@ export function MusicMiniPlayer() {
     <div
       role="region"
       aria-label="Music player"
-      className="animate-slide-up fixed bottom-[84px] left-3 right-3 z-50 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c10]/95 shadow-[0_16px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl lg:bottom-3 lg:left-1/2 lg:right-auto lg:w-[calc(100%-48px)] lg:max-w-[1560px] lg:-translate-x-1/2"
+      className="animate-slide-up fixed bottom-[82px] left-2.5 right-2.5 z-50 overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c10]/95 shadow-[0_16px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:bottom-[92px] sm:left-3 sm:right-3 lg:bottom-3 lg:left-1/2 lg:right-auto lg:w-[calc(100%-48px)] lg:max-w-[1560px] lg:-translate-x-1/2"
     >
       {/* Thin progress line on mobile */}
       <div className="absolute inset-x-0 top-0 h-0.5 bg-white/10 lg:hidden" aria-hidden="true">

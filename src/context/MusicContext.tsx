@@ -17,6 +17,7 @@ import {
   toggleLike,
 } from "../services/user";
 import { clamp } from "../lib/format";
+import { useSettings } from "./SettingsContext";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -70,6 +71,7 @@ interface MusicContextValue {
   // Playlist edits (stored locally for now)
   addTrackToPlaylist: (playlistId: string, trackId: string) => void;
   removeTrackFromPlaylist: (playlistId: string, trackId: string) => void;
+  syncFromStorage: () => void;
 }
 
 const MusicContext = createContext<MusicContextValue | null>(null);
@@ -83,6 +85,8 @@ export function useMusic(): MusicContextValue {
 }
 
 export function MusicProvider({ children }: { children: ReactNode }) {
+  const { settings, updateSetting } = useSettings();
+
   // Library data
   const [tracks, setTracks] = useState<Track[]>([]);
   const [albums, setAlbums] = useState<Album[]>([]);
@@ -100,10 +104,10 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const [streamError, setStreamError] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolumeState] = useState(0.8);
-  const [muted, setMuted] = useState(false);
-  const [shuffle, setShuffle] = useState(false);
-  const [repeat, setRepeat] = useState<RepeatMode>("off");
+  const [volume, setVolumeState] = useState(settings.musicVolume);
+  const [muted, setMuted] = useState(settings.musicMuted);
+  const [shuffle, setShuffle] = useState(settings.defaultShuffle);
+  const [repeat, setRepeat] = useState<RepeatMode>(settings.defaultRepeat);
 
   // User state
   const [likedTrackIds, setLikedTrackIds] = useState<string[]>(() => readUserState().likedTrackIds);
@@ -337,13 +341,44 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     setCurrentTime(target);
   }, []);
 
-  const setVolume = useCallback((value: number) => {
-    const nextVolume = clamp(value, 0, 1);
-    setVolumeState(nextVolume);
-    if (nextVolume > 0) setMuted(false);
-  }, []);
+  // Keep player volume/mute synced with Settings when updated from Settings page
+  useEffect(() => {
+    setVolumeState(settings.musicVolume);
+  }, [settings.musicVolume]);
 
-  const toggleMute = useCallback(() => setMuted((value) => !value), []);
+  useEffect(() => {
+    setMuted(settings.musicMuted);
+  }, [settings.musicMuted]);
+
+  useEffect(() => {
+    setShuffle(settings.defaultShuffle);
+  }, [settings.defaultShuffle]);
+
+  useEffect(() => {
+    setRepeat(settings.defaultRepeat);
+  }, [settings.defaultRepeat]);
+
+  const setVolume = useCallback(
+    (value: number) => {
+      const nextVolume = clamp(value, 0, 1);
+      setVolumeState(nextVolume);
+      updateSetting("musicVolume", nextVolume);
+      if (nextVolume > 0) {
+        setMuted(false);
+        updateSetting("musicMuted", false);
+      }
+    },
+    [updateSetting]
+  );
+
+  const toggleMute = useCallback(() => {
+    setMuted((value) => {
+      const next = !value;
+      updateSetting("musicMuted", next);
+      return next;
+    });
+  }, [updateSetting]);
+
   const toggleShuffle = useCallback(() => setShuffle((value) => !value), []);
   const cycleRepeat = useCallback(() => {
     setRepeat((value) => (value === "off" ? "all" : value === "all" ? "one" : "off"));
@@ -455,9 +490,23 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     [playlists, persistPlaylists]
   );
 
+  const syncFromStorage = useCallback(() => {
+    const userState = readUserState();
+    setLikedTrackIds(userState.likedTrackIds);
+    setRecentTrackIds(userState.recentTrackIds);
+    if (userState.playlists && userState.playlists.length > 0) {
+      setPlaylists(userState.playlists);
+    } else {
+      getPlaylists()
+        .then((loaded) => setPlaylists(loaded))
+        .catch(() => {});
+    }
+  }, []);
+
   // Keyboard shortcuts: Space, arrows, M, N, P. Ignored while typing or in dialogs.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (!settings.keyboardShortcuts) return;
       if (!currentTrackId) return;
       if (window.location.hash.startsWith("#/watch")) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -500,7 +549,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [currentTrackId, togglePlay, seekBy, toggleMute, next, previous]);
+  }, [settings.keyboardShortcuts, currentTrackId, togglePlay, seekBy, toggleMute, next, previous]);
 
   const value: MusicContextValue = {
     loading,
@@ -543,6 +592,7 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     recentTrackIds,
     addTrackToPlaylist,
     removeTrackFromPlaylist,
+    syncFromStorage,
   };
 
   return (

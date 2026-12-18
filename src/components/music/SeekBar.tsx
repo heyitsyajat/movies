@@ -32,6 +32,22 @@ export function SeekBar({ currentTime, duration, onSeek, size = "sm", label = "S
       aria-valuenow={Math.round(currentTime)}
       aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
       onClick={(e) => seekFromPointer(e.clientX)}
+      onKeyDown={(e) => {
+        if (duration <= 0) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          onSeek(clamp(currentTime - 5, 0, duration));
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          onSeek(clamp(currentTime + 5, 0, duration));
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          onSeek(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          onSeek(duration);
+        }
+      }}
       className={`group/seek relative flex w-full cursor-pointer items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
         size === "lg" ? "h-5" : "h-3"
       }`}

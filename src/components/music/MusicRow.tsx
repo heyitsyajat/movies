@@ -32,8 +32,8 @@ export function MusicRow({
 
   return (
     <section aria-label={title} className="relative z-10 pb-2">
-      <div className="mb-1 flex items-center justify-between gap-3 px-6 lg:px-16">
-        <h2 className="text-xl font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)]">
+      <div className="mb-1 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-16">
+        <h2 className="text-lg font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)] sm:text-xl">
           {title}
         </h2>
         {onSeeAll && (
@@ -59,7 +59,7 @@ export function MusicRow({
 
         <div
           ref={trackRef}
-          className="carousel-edge-fade scrollbar-hide flex gap-4 overflow-x-auto px-6 pb-6 pt-4 lg:px-16"
+          className="carousel-edge-fade scrollbar-hide flex gap-4 overflow-x-auto px-4 pb-6 pt-4 sm:px-6 lg:px-16"
         >
           {loading
             ? Array.from({ length: skeletonCount }, (_, index) => <MusicCardSkeleton key={index} />)

@@ -105,8 +105,15 @@ body {
 }
 
 .carousel-edge-fade {
-  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+}
+
+@media (min-width: 640px) {
+  .carousel-edge-fade {
+    mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+  }
 }
 
 /* Scrollbar Hide */
@@ -246,6 +253,22 @@ body {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
   border-radius: 999px;
+}
+
+[data-reduced-motion="on"] .animate-snow,
+[data-reduced-motion="on"] .dot-filling,
+[data-reduced-motion="on"] .animate-page-enter,
+[data-reduced-motion="on"] .animate-fade-in,
+[data-reduced-motion="on"] .animate-slide-up,
+[data-reduced-motion="on"] .animate-skip-flash {
+  animation: none !important;
+}
+
+[data-reduced-motion="on"] *,
+[data-reduced-motion="on"] *::before,
+[data-reduced-motion="on"] *::after {
+  scroll-behavior: auto !important;
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

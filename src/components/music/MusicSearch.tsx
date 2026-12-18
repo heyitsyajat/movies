@@ -124,7 +124,7 @@ export function MusicSearch({ initialQuery }: { initialQuery: string }) {
   );
 
   return (
-    <main className="relative z-10 mx-auto min-h-screen max-w-[1400px] animate-page-enter px-6 pb-44 pt-28 lg:px-16">
+    <main className="relative z-10 mx-auto min-h-screen max-w-[1400px] animate-page-enter px-4 pb-44 pt-24 sm:px-6 sm:pt-28 lg:px-16">
       <div className="max-w-3xl">
         <h1 className="text-3xl font-bold text-white lg:text-4xl" style={{ fontFamily: "var(--font-display)" }}>
           Search music

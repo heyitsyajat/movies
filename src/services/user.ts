@@ -92,3 +92,45 @@ export async function savePlaylists(playlists: Playlist[]): Promise<void> {
   state.playlists = playlists;
   writeUserState(state);
 }
+
+export function clearUserStateFields(
+  fields: Array<"myListIds" | "likedTrackIds" | "likedMediaIds" | "recentTrackIds" | "playlists">
+): UserState {
+  const state = readUserState();
+  for (const field of fields) {
+    if (field === "playlists") {
+      delete state.playlists;
+    } else {
+      state[field] = [];
+    }
+  }
+  writeUserState(state);
+  return state;
+}
+
+export function replaceUserState(raw: Partial<UserState>): UserState {
+  const next: UserState = {
+    myListIds: Array.isArray(raw.myListIds) ? raw.myListIds.filter((x): x is string => typeof x === "string") : [],
+    likedTrackIds: Array.isArray(raw.likedTrackIds)
+      ? raw.likedTrackIds.filter((x): x is string => typeof x === "string")
+      : [],
+    likedMediaIds: Array.isArray(raw.likedMediaIds)
+      ? raw.likedMediaIds.filter((x): x is string => typeof x === "string")
+      : [],
+    recentTrackIds: Array.isArray(raw.recentTrackIds)
+      ? raw.recentTrackIds.filter((x): x is string => typeof x === "string")
+      : [],
+    playlists: Array.isArray(raw.playlists) ? raw.playlists : undefined,
+  };
+  writeUserState(next);
+  return next;
+}
+
+export function getUserStateStorageBytes(): number {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? new Blob([raw]).size : 0;
+  } catch {
+    return 0;
+  }
+}

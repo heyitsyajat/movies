@@ -22,7 +22,7 @@ export function DesignSystemView({ onBack }: { onBack: () => void }) {
   const colorEntries = Object.entries(tokens.color);
 
   return (
-    <main className="min-h-screen bg-[#050505] text-white px-6 lg:px-16 pt-28 pb-24 max-w-6xl mx-auto space-y-12">
+    <main className="min-h-screen bg-[#050505] text-white px-4 sm:px-6 lg:px-16 pt-24 sm:pt-28 pb-36 lg:pb-24 max-w-6xl mx-auto space-y-12">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
         <div>
           <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#8ed82c]">

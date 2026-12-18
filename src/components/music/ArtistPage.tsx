@@ -44,7 +44,7 @@ export function ArtistPage({ artistId }: { artistId: string }) {
 
   return (
     <main className="relative z-10 animate-page-enter">
-      <div className="relative overflow-hidden px-6 pb-8 pt-24 lg:px-16">
+      <div className="relative overflow-hidden px-4 pb-8 pt-24 sm:px-6 lg:px-16">
         <div
           className="pointer-events-none absolute inset-0 opacity-50"
           style={{ background: `radial-gradient(ellipse 70% 90% at 22% 10%, ${artist.tintFrom} 0%, transparent 70%)` }}
@@ -86,7 +86,7 @@ export function ArtistPage({ artistId }: { artistId: string }) {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1400px] space-y-10 px-6 pb-44 lg:px-16">
+      <div className="mx-auto max-w-[1400px] space-y-10 px-4 pb-44 sm:px-6 lg:px-16">
         <section aria-label="Top songs">
           <h2 className="mb-4 text-xl font-semibold text-white/90">Top Songs</h2>
           {topSongs.length === 0 ? (
@@ -103,7 +103,7 @@ export function ArtistPage({ artistId }: { artistId: string }) {
           )}
         </section>
 
-        <section aria-label="Albums" className="-mx-6 lg:-mx-16">
+        <section aria-label="Albums" className="-mx-4 sm:-mx-6 lg:-mx-16">
           <MusicRow title="Albums">
             {artistAlbums.map((album) => (
               <MusicCard

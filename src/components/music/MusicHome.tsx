@@ -102,7 +102,7 @@ export function MusicHome() {
             />
           </div>
 
-          <div className="relative z-10 w-full px-6 pb-16 lg:pb-20 lg:pl-16">
+          <div className="relative z-10 w-full px-4 pb-16 sm:px-6 lg:pb-20 lg:pl-16">
             <div className="flex max-w-2xl flex-col items-start gap-4 lg:gap-5">
               <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-white/65 lg:text-xs">
                 Featured Playlist

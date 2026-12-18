@@ -19,7 +19,7 @@ import { GradientArt } from "../GradientArt";
 
 /** Shared column template for the track list header and rows. */
 export const TRACK_ROW_GRID =
-  "grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 md:grid-cols-[32px_minmax(0,1fr)_56px_auto] lg:grid-cols-[32px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_56px_auto]";
+  "grid grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-2 sm:gap-3 sm:grid-cols-[28px_minmax(0,1fr)_auto] md:grid-cols-[32px_minmax(0,1fr)_56px_auto] lg:grid-cols-[32px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_56px_auto]";
 
 interface TrackRowProps {
   track: Track;
@@ -123,7 +123,7 @@ export function TrackRow({ track, index, queueIds, onRemove, removeLabel = "Remo
 
   return (
     <div
-      className={`group ${TRACK_ROW_GRID} rounded-xl px-3 py-2 transition-colors hover:bg-white/[0.06] ${
+      className={`group ${TRACK_ROW_GRID} rounded-xl px-2 py-2 transition-colors hover:bg-white/[0.06] sm:px-3 ${
         current ? "bg-white/[0.05]" : ""
       }`}
     >

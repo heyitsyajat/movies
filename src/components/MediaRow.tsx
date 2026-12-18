@@ -39,8 +39,8 @@ export function Top10Row({
 
   return (
     <section aria-label="Top 10 on Movies today" className="relative z-10 pb-2">
-      <div className="mb-1 px-6 lg:px-16">
-        <h2 className="text-xl font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)]">
+      <div className="mb-1 px-4 sm:px-6 lg:px-16">
+        <h2 className="text-lg font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)] sm:text-xl">
           Top 10 on Movies today
         </h2>
       </div>
@@ -57,7 +57,7 @@ export function Top10Row({
 
         <div
           ref={trackRef}
-          className="carousel-edge-fade scrollbar-hide flex min-h-[310px] items-end gap-4 overflow-x-auto px-6 pb-10 pt-4 lg:min-h-[356px] lg:px-16"
+          className="carousel-edge-fade scrollbar-hide flex min-h-[300px] items-end gap-4 overflow-x-auto px-4 pb-10 pt-4 sm:px-6 lg:min-h-[356px] lg:px-16"
         >
           {loading
             ? Array.from({ length: 8 }, (_, idx) => (
@@ -166,10 +166,10 @@ export function MediaRow({
 
   return (
     <section aria-label={row.title} className="relative z-10 pb-2">
-      <div className="mb-1 flex items-center gap-1.5 px-6 lg:px-16">
+      <div className="mb-1 flex items-center gap-1.5 px-4 sm:px-6 lg:px-16">
         {row.isProviderFilter ? (
-          <div ref={dropdownRef} className="relative inline-flex items-center gap-2">
-            <h2 className="text-xl font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)]">
+          <div ref={dropdownRef} className="relative inline-flex flex-wrap items-center gap-2">
+            <h2 className="text-lg font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)] sm:text-xl">
               {row.title}
             </h2>
             <button
@@ -177,7 +177,7 @@ export function MediaRow({
               onClick={() => setDropdownOpen((v) => !v)}
               aria-expanded={dropdownOpen}
               aria-haspopup="menu"
-              className="inline-flex items-center gap-1 rounded text-xl font-semibold leading-7 text-white/90 underline decoration-[#A3AAAE] decoration-2 underline-offset-4 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center gap-1 rounded text-lg font-semibold leading-7 text-white/90 underline decoration-[#A3AAAE] decoration-2 underline-offset-4 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-xl"
             >
               <span>{selectedProvider}</span>
               {dropdownOpen ? (
@@ -191,7 +191,7 @@ export function MediaRow({
               <div
                 role="menu"
                 aria-label={`Select provider for ${row.title}`}
-                className="menu-panel absolute left-14 top-full z-50 mt-2 w-56 rounded-2xl p-1.5"
+                className="menu-panel absolute left-0 top-full z-50 mt-2 w-56 max-w-[calc(100vw-32px)] rounded-2xl p-1.5 sm:left-14"
               >
                 {DROPDOWN_PROVIDERS.map((prov) => {
                   const active = prov.name === selectedProvider;
@@ -228,13 +228,13 @@ export function MediaRow({
           <button
             type="button"
             onClick={() => onOpenCategory?.(row)}
-            className="group/title inline-flex items-center gap-1.5 rounded text-xl font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="group/title inline-flex items-center gap-1.5 rounded text-lg font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)] hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-xl"
           >
             <h2>{row.title}</h2>
             <ChevronRight className="h-4 w-4 text-white/50 transition-all group-hover/title:translate-x-0.5 group-hover/title:text-white" />
           </button>
         ) : (
-          <h2 className="text-xl font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)]">
+          <h2 className="text-lg font-semibold leading-7 text-white/90 drop-shadow-[0_3px_3px_rgba(0,0,0,0.12)] sm:text-xl">
             {row.title}
           </h2>
         )}
@@ -252,7 +252,7 @@ export function MediaRow({
 
         <div
           ref={trackRef}
-          className="carousel-edge-fade scrollbar-hide flex min-h-[310px] gap-4 overflow-x-auto px-6 pb-10 pt-4 lg:min-h-[356px] lg:px-16"
+          className="carousel-edge-fade scrollbar-hide flex min-h-[300px] gap-4 overflow-x-auto px-4 pb-10 pt-4 sm:px-6 lg:min-h-[356px] lg:px-16"
         >
           {loading
             ? Array.from({ length: 8 }, (_, idx) => <PosterSkeleton key={idx} />)

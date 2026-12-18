@@ -84,8 +84,8 @@ export function HeroCarousel({
       </div>
 
       {/* Hero Foreground Content */}
-      <div className="relative z-10 w-full px-6 pb-20 lg:pb-24 lg:pl-16 flex flex-col items-start gap-4 lg:gap-6">
-        <div className="max-w-2xl flex flex-col items-start gap-4 lg:gap-5">
+      <div className="relative z-10 w-full px-4 pb-20 sm:px-6 lg:pb-24 lg:pl-16 flex flex-col items-start gap-4 lg:gap-6">
+        <div className="max-w-2xl flex flex-col items-start gap-3.5 sm:gap-4 lg:gap-5">
           <div className="max-h-36 lg:max-h-48 flex flex-col items-start">
             <span className="text-[11px] lg:text-xs font-semibold tracking-[0.26em] uppercase text-white/65 mb-1.5">
               {slide.subtitleTag}
@@ -126,23 +126,23 @@ export function HeroCarousel({
           </p>
 
           {/* CTA Buttons Row */}
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
             <button
               type="button"
               onClick={() => onPlay(slide)}
-              className="theme-btn-primary inline-flex items-center justify-center gap-2.5 h-[52px] px-7 rounded-full font-bold text-lg tracking-wide shadow-xl shadow-black/20 transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="theme-btn-primary inline-flex items-center justify-center gap-2 sm:gap-2.5 h-11 sm:h-[52px] px-5 sm:px-7 rounded-full font-bold text-base sm:text-lg tracking-wide shadow-xl shadow-black/20 transition-transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
-              <Play className="w-5 h-5 fill-black text-black" />
+              <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-black text-black" />
               <span>Play</span>
             </button>
 
-            <div className="hero-action-pill inline-flex items-center h-[50px] rounded-full overflow-hidden">
+            <div className="hero-action-pill inline-flex items-center h-11 sm:h-[50px] rounded-full overflow-hidden">
               <button
                 type="button"
                 onClick={() => onToggleList(slide)}
                 aria-label={saved ? "Remove from My List" : "Add to My List"}
                 title={saved ? "In My List" : "Add to My List"}
-                className="flex items-center justify-center px-5 h-full text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                className="flex items-center justify-center px-4 sm:px-5 h-full text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
               >
                 {saved ? <Check className="w-5 h-5 text-emerald-400" /> : <Plus className="w-5 h-5" />}
               </button>
@@ -152,11 +152,31 @@ export function HeroCarousel({
                 onClick={() => onMoreInfo(slide)}
                 aria-label="More Info"
                 title="More Info"
-                className="flex items-center justify-center px-5 h-full text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+                className="flex items-center justify-center px-4 sm:px-5 h-full text-white hover:bg-white/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
               >
                 <Info className="w-5 h-5" />
               </button>
             </div>
+          </div>
+
+          {/* Mobile/tablet slide dots */}
+          <div className="flex lg:hidden items-center gap-1.5 pt-1" role="tablist" aria-label="Hero slides mobile">
+            {slides.map((s, idx) => {
+              const isCurrent = idx === activeIndex;
+              return (
+                <button
+                  key={`mob-${s.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`Go to slide ${idx + 1}: ${s.title}`}
+                  onClick={() => onChangeSlide(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    isCurrent ? "w-6 bg-white" : "w-1.5 bg-white/45 hover:bg-white/75"
+                  }`}
+                />
+              );
+            })}
           </div>
         </div>
       </div>

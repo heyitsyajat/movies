@@ -76,11 +76,12 @@ export function Header({
 }: HeaderProps) {
   const section = getSection(route);
   const activeId = getActiveId(section, route);
+  const isSettingsActive = route.path === "/settings" || route.path.startsWith("/settings/");
   const items = section === "music" ? MUSIC_NAV : MOVIE_NAV;
 
   return (
     <>
-      <header className="pointer-events-none fixed left-0 right-0 top-0 z-40 flex items-center justify-between px-6 py-4 lg:px-12 lg:py-6">
+      <header className="pointer-events-none fixed left-0 right-0 top-0 z-40 flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 lg:px-12 lg:py-6">
         {/* Top-left Logo */}
         <button
           type="button"
@@ -102,7 +103,7 @@ export function Header({
           {/* Desktop floating nav pill */}
           <nav
             aria-label={section === "music" ? "Music navigation" : "Main navigation"}
-            className={`relative hidden items-center rounded-full lg:flex ${
+            className={`pointer-events-auto relative hidden items-center rounded-full lg:flex ${
               isScrolled ? "glass-header is-scrolled px-1.5 py-1" : "glass-header px-1.5 py-1"
             }`}
           >
@@ -157,8 +158,13 @@ export function Header({
               <button
                 type="button"
                 onClick={onOpenSettings}
-                aria-label="Settings and Design System"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                aria-label="Settings"
+                aria-current={isSettingsActive ? "page" : undefined}
+                className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  isSettingsActive
+                    ? "bg-white text-black pill-glow"
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 <Settings className="h-[18px] w-[18px]" />
               </button>
@@ -175,14 +181,14 @@ export function Header({
             <SectionToggle section={section} size="sm" />
           </div>
 
-          {/* Circular Chat Button */}
+          {/* Circular Chat Button (all viewports) */}
           <button
             type="button"
             onClick={onOpenChat}
             aria-label="Community chat and status"
-            className="glass-header pointer-events-auto hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:flex"
+            className="glass-header pointer-events-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:h-10 lg:w-10"
           >
-            <MessageSquare className="h-[18px] w-[18px]" />
+            <MessageSquare className="h-4 w-4 lg:h-[18px] lg:w-[18px]" />
           </button>
         </div>
       </header>
@@ -190,7 +196,7 @@ export function Header({
       {/* Mobile / tablet bottom frosted dock */}
       <nav
         aria-label={section === "music" ? "Mobile music navigation" : "Mobile navigation"}
-        className="glass-header fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full px-2 py-1.5 lg:hidden"
+        className="glass-header fixed bottom-3 left-1/2 z-40 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-0.5 rounded-full px-1.5 py-1.5 sm:bottom-4 sm:gap-1 sm:px-2 lg:hidden"
         style={{ background: "rgba(255, 255, 255, 0.06)", borderColor: "rgba(255, 255, 255, 0.09)" }}
       >
         {seasonalDecor && <SnowCapOverlay />}
@@ -207,7 +213,7 @@ export function Header({
               onClick={() => navigate(item.to)}
               aria-label={item.label}
               aria-current={isActive ? "page" : undefined}
-              className={`relative flex h-10 w-11 cursor-pointer items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+              className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-11 ${
                 isActive ? "bg-white/20 text-white" : "text-white/55 hover:text-white"
               }`}
             >
@@ -220,7 +226,7 @@ export function Header({
             type="button"
             onClick={onOpenSearch}
             aria-label="Search"
-            className="flex h-10 w-11 cursor-pointer items-center justify-center rounded-full text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-11"
           >
             <Search className="h-5 w-5" />
           </button>
@@ -229,20 +235,13 @@ export function Header({
           type="button"
           onClick={onOpenSettings}
           aria-label="Settings"
-          className="flex h-10 w-11 cursor-pointer items-center justify-center rounded-full text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          aria-current={isSettingsActive ? "page" : undefined}
+          className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-11 ${
+            isSettingsActive ? "bg-white/20 text-white" : "text-white/55 hover:text-white"
+          }`}
         >
           <Settings className="h-5 w-5" />
         </button>
-        {section === "music" && (
-          <button
-            type="button"
-            onClick={onOpenChat}
-            aria-label="Community chat and status"
-            className="flex h-10 w-11 cursor-pointer items-center justify-center rounded-full text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <MessageSquare className="h-5 w-5" />
-          </button>
-        )}
       </nav>
     </>
   );

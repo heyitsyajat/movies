@@ -11,6 +11,8 @@ import { readUserState, addToList, toggleLike } from "./services/user";
 import { useHashRoute, navigate } from "./hooks/useHashRoute";
 import { useAsync } from "./hooks/useAsync";
 import { MusicProvider, useMusic } from "./context/MusicContext";
+import { SettingsProvider, useSettings } from "./context/SettingsContext";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Header } from "./components/Header";
 import { HeroCarousel } from "./components/HeroCarousel";
 import { ProviderRow } from "./components/ProviderRow";
@@ -21,9 +23,9 @@ import {
   AnnouncementModal,
   ChatPopover,
   SearchModal,
-  SettingsModal,
 } from "./components/Modals";
 import { DesignSystemView } from "./components/DesignSystemView";
+import { SettingsPage, resolveSettingsTab } from "./components/SettingsPage";
 import { MoviePlayer } from "./components/MoviePlayer";
 import { TitleDetail } from "./components/TitleDetail";
 import { EmptyState, ErrorState } from "./components/AsyncStates";
@@ -65,7 +67,7 @@ function CategoryPage({
   actions: CardActionProps;
 }) {
   return (
-    <main className="relative z-10 min-h-screen animate-page-enter px-6 pb-44 pt-28 lg:px-16">
+    <main className="relative z-10 min-h-screen animate-page-enter px-4 pb-44 pt-24 sm:px-6 sm:pt-28 lg:px-16">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {onBack && (
@@ -85,7 +87,11 @@ function CategoryPage({
             {subtitle && <p className="mt-1 text-sm text-white/50">{subtitle}</p>}
           </div>
         </div>
-        {!loading && !error && <span className="text-xs text-white/50">{items.length} titles</span>}
+        {!loading && !error && (
+          <span className="text-xs text-white/50">
+            {items.length} {items.length === 1 ? "title" : "titles"}
+          </span>
+        )}
       </div>
 
       {loading ? (
@@ -162,27 +168,27 @@ function MusicNotFound() {
 function AppShell() {
   const route = useHashRoute();
   const { currentTrack } = useMusic();
+  const { settings } = useSettings();
 
   const { data: catalog, loading, error, retry } = useAsync(() => getCatalog(), []);
   const allCatalogItems = catalog?.allItems ?? [];
   const heroSlides = catalog?.heroSlides ?? [];
 
-  const [activeCategoryRow, setActiveCategoryRow] = useState<RowConfig | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   const [announcementOpen, setAnnouncementOpen] = useState(
     () =>
+      settings.showAnnouncementOnStart &&
       !window.location.hash.startsWith("#/design") &&
-      !window.location.hash.startsWith("#/watch")
+      !window.location.hash.startsWith("#/watch") &&
+      !window.location.hash.startsWith("#/settings")
   );
   const [searchOpen, setSearchOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
 
-  const [seasonalDecor, setSeasonalDecor] = useState(true);
-  const [flatUi, setFlatUi] = useState(false);
+  const seasonalDecor = settings.seasonalDecor;
 
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(null);
   const [moviesProvider, setMoviesProvider] = useState("Netflix");
@@ -190,6 +196,12 @@ function AppShell() {
 
   const [myListIds, setMyListIds] = useState<string[]>(() => readUserState().myListIds);
   const [likedMediaIds, setLikedMediaIds] = useState<string[]>(() => readUserState().likedMediaIds);
+
+  const syncUserMediaState = () => {
+    const state = readUserState();
+    setMyListIds(state.myListIds);
+    setLikedMediaIds(state.likedMediaIds);
+  };
 
   const providerSectionRef = useRef<HTMLDivElement>(null);
 
@@ -218,10 +230,6 @@ function AppShell() {
   };
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-flat-ui", flatUi ? "on" : "off");
-  }, [flatUi]);
-
-  useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       setIsScrolled(y > 24);
@@ -233,7 +241,6 @@ function AppShell() {
 
   // Reset per-page UI on route change.
   useEffect(() => {
-    setActiveCategoryRow(null);
     setSearchOpen(false);
     setChatOpen(false);
     if (!route.path.startsWith("/watch")) {
@@ -243,12 +250,21 @@ function AppShell() {
 
   // Page title per section.
   useEffect(() => {
+    if (route.path === "/settings" || route.path.startsWith("/settings/")) {
+      document.title = "Settings — Movies";
+      return;
+    }
+    if (route.path === "/design") {
+      document.title = "Design System — Movies";
+      return;
+    }
     const isMusic = route.path === "/music" || route.path.startsWith("/music/");
     document.title = isMusic ? "Music — Movies" : "Movies — Watch Movies & TV Shows";
   }, [route.path]);
 
   // "/" opens music search on music pages.
   useEffect(() => {
+    if (!settings.keyboardShortcuts) return;
     const isMusic = route.path === "/music" || route.path.startsWith("/music/");
     if (!isMusic) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -269,16 +285,16 @@ function AppShell() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [route.path]);
+  }, [route.path, settings.keyboardShortcuts]);
 
   // Auto-rotate hero slides every 8s on the Movies home page.
   useEffect(() => {
-    if (route.path !== "/" || activeCategoryRow || heroSlides.length === 0) return;
+    if (route.path !== "/" || heroSlides.length === 0) return;
     const timer = window.setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % heroSlides.length);
     }, 8000);
     return () => window.clearInterval(timer);
-  }, [route.path, activeCategoryRow, heroIndex, heroSlides.length]);
+  }, [route.path, heroIndex, heroSlides.length]);
 
   const activeAmbientColor = heroSlides[heroIndex]?.ambientColor || "rgba(148, 92, 42, 0.36)";
 
@@ -330,6 +346,7 @@ function AppShell() {
   const isMusicSection = route.path === "/music" || route.path.startsWith("/music/");
   const isNowPlaying = route.path === "/music/now-playing";
   const isDesign = route.path === "/design";
+  const isSettings = route.path === "/settings" || route.path.startsWith("/settings/");
 
   const renderMusicRoute = () => {
     const [, second, third] = route.segments;
@@ -361,6 +378,19 @@ function AppShell() {
       return <DesignSystemView onBack={() => navigate("/")} />;
     }
 
+    if (isSettings) {
+      const tabParam = route.segments[1] ?? route.query.get("tab");
+      return (
+        <SettingsPage
+          activeTab={resolveSettingsTab(tabParam)}
+          myListCount={myListIds.length}
+          likedMediaCount={likedMediaIds.length}
+          onSyncUserMediaState={syncUserMediaState}
+          onOpenAnnouncement={() => setAnnouncementOpen(true)}
+        />
+      );
+    }
+
     if (route.segments[0] === "title" && route.segments[1]) {
       return (
         <TitleDetail
@@ -373,15 +403,18 @@ function AppShell() {
       );
     }
 
-    if (activeCategoryRow) {
+    if (route.segments[0] === "category" && route.segments[1]) {
+      const categoryId = route.segments[1];
+      const matchedRow = (catalog?.rows || []).find((r) => r.id === categoryId);
+      const stubRow = placeholderRowStubs.find((r) => r.id === categoryId);
       return (
         <CategoryPage
-          title={activeCategoryRow.title}
-          items={activeCategoryRow.items}
-          loading={false}
-          error={null}
+          title={matchedRow?.title ?? stubRow?.title ?? "Category"}
+          items={matchedRow?.items ?? []}
+          loading={loading}
+          error={error}
           onRetry={retry}
-          onBack={() => setActiveCategoryRow(null)}
+          onBack={() => navigate("/")}
           actions={cardActions}
         />
       );
@@ -505,8 +538,7 @@ function AppShell() {
                   isInList={(id) => myListIds.includes(id)}
                   isLiked={(id) => likedMediaIds.includes(id)}
                   onOpenCategory={(r) => {
-                    setActiveCategoryRow(r);
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    navigate(`/category/${r.id}`);
                   }}
                 />
               );
@@ -530,8 +562,15 @@ function AppShell() {
 
   return (
     <div className="relative min-h-screen bg-[#050505] text-white selection:bg-white/25">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-black"
+      >
+        Skip to content
+      </a>
+
       {/* Ambient radial color bleed synced to the hero slide (Movies home only) */}
-      {!isMusicSection && !isDesign && (
+      {settings.ambientGlow && !isMusicSection && !isDesign && !isSettings && (
         <div
           className="pointer-events-none fixed inset-0 z-0 transition-all duration-1000"
           style={{
@@ -552,11 +591,13 @@ function AppShell() {
         seasonalDecor={seasonalDecor}
         myListCount={myListIds.length}
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => navigate("/settings")}
         onOpenChat={() => setChatOpen((v) => !v)}
       />
 
-      {isMusicSection ? renderMusicRoute() : renderMoviesRoute()}
+      <div id="main-content">
+        {isMusicSection ? renderMusicRoute() : renderMoviesRoute()}
+      </div>
 
       {hasMiniPlayer && <MusicMiniPlayer />}
 
@@ -602,15 +643,6 @@ function AppShell() {
         onClose={() => setSearchOpen(false)}
         onSelectItem={(item) => navigate(`/title/${item.id}`)}
       />
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        seasonalDecor={seasonalDecor}
-        onToggleSeasonal={() => setSeasonalDecor((v) => !v)}
-        flatUi={flatUi}
-        onToggleFlatUi={() => setFlatUi((v) => !v)}
-        onOpenDesignSystem={() => navigate("/design")}
-      />
       <ChatPopover open={chatOpen} onClose={() => setChatOpen(false)} />
     </div>
   );
@@ -618,9 +650,13 @@ function AppShell() {
 
 export function App() {
   return (
-    <MusicProvider>
-      <AppShell />
-    </MusicProvider>
+    <ErrorBoundary>
+      <SettingsProvider>
+        <MusicProvider>
+          <AppShell />
+        </MusicProvider>
+      </SettingsProvider>
+    </ErrorBoundary>
   );
 }
 

@@ -87,8 +87,12 @@ export function AnnouncementModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="announcement-title"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-[380px] overflow-hidden rounded-3xl border border-white/15 bg-[#120e1a] shadow-[0_24px_64px_rgba(0,0,0,0.75)]">
+      <div
+        className="relative w-full max-w-[380px] overflow-hidden rounded-3xl border border-white/15 bg-[#120e1a] shadow-[0_24px_64px_rgba(0,0,0,0.75)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           onClick={onClose}
@@ -361,7 +365,7 @@ export function ChatPopover({ open, onClose }: { open: boolean; onClose: () => v
 
   return (
     <div
-      className="menu-panel fixed right-6 top-20 z-50 w-72 space-y-3 rounded-2xl p-4 lg:right-12"
+      className="menu-panel fixed left-4 right-4 top-16 z-50 space-y-3 rounded-2xl p-4 sm:left-auto sm:right-6 sm:top-20 sm:w-80 lg:right-12"
       role="dialog"
       aria-label="Movies Chat"
     >

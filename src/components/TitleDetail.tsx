@@ -160,7 +160,7 @@ export function TitleDetail({ id, myListIds, likedMediaIds, onToggleList, onTogg
   };
 
   return (
-    <main className="relative z-10 min-h-screen animate-page-enter pb-24">
+    <main className="relative z-10 min-h-screen animate-page-enter pb-36 lg:pb-24">
       {/* Cinematic backdrop with gradient fade into the page */}
       <div className="relative h-[62vh] min-h-[420px] max-h-[760px] w-full overflow-hidden">
         {backdrop && !bgError ? (
@@ -182,7 +182,7 @@ export function TitleDetail({ id, myListIds, likedMediaIds, onToggleList, onTogg
         <div className="absolute inset-0 bg-gradient-to-r from-[#050505]/90 via-[#050505]/30 to-transparent" />
       </div>
 
-      <div className="relative z-10 mx-auto -mt-44 max-w-[1400px] px-6 lg:-mt-60 lg:px-16">
+      <div className="relative z-10 mx-auto -mt-44 max-w-[1400px] px-4 sm:px-6 lg:-mt-60 lg:px-16">
         <button
           type="button"
           onClick={handleBack}

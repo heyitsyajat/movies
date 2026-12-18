@@ -53,7 +53,7 @@ export function PlaylistPage({ playlistId }: { playlistId: string }) {
   const totalSeconds = playlistTracks.reduce((sum, track) => sum + track.duration, 0);
 
   return (
-    <main className="relative z-10 mx-auto min-h-screen max-w-[1400px] animate-page-enter px-6 pb-44 pt-24 lg:px-16">
+    <main className="relative z-10 mx-auto min-h-screen max-w-[1400px] animate-page-enter px-4 pb-44 pt-24 sm:px-6 lg:px-16">
       <BackButton to="/music/library" label="Back to Library" />
 
       <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-end lg:gap-8">

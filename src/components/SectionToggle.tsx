@@ -39,10 +39,10 @@ export function SectionToggle({ section, size = "md", className = "" }: SectionT
             onClick={() => navigate(item.to)}
             aria-pressed={active}
             aria-label={`${item.label} section`}
-            className={`inline-flex items-center rounded-full font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${itemSize} ${
+            className={`inline-flex items-center rounded-full font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${itemSize} ${
               active
                 ? "bg-white text-black pill-glow"
-                : "text-white/65 hover:text-white hover:bg-white/10"
+                : "text-white/65 transition-colors duration-150 hover:text-white hover:bg-white/10"
             }`}
           >
             <Icon className={iconSize} />

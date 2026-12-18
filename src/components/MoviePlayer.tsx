@@ -31,6 +31,7 @@ import { useAsync } from "../hooks/useAsync";
 import { getEpisodes, getMovieById } from "../services/movies";
 import { getStreamUrl, SAMPLE_VIDEO_URLS } from "../services/streams";
 import { clamp, formatTime, hashString } from "../lib/format";
+import { useSettings } from "../context/SettingsContext";
 import { SectionToggle } from "./SectionToggle";
 import { ErrorState } from "./AsyncStates";
 
@@ -38,7 +39,7 @@ const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const SUBTITLE_OPTIONS = ["Off", "English"];
 
 const CONTROL_BUTTON =
-  "flex h-10 w-10 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-default disabled:opacity-30";
+  "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-default disabled:opacity-30";
 
 const BOTTOM_ICON_BUTTON =
   "flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-default disabled:opacity-30";
@@ -56,6 +57,7 @@ interface MoviePlayerProps {
  * Uses the native HTML5 <video> element. The source comes from getStreamUrl().
  */
 export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
+  const { settings } = useSettings();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -114,20 +116,20 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
 
   const videoSrc = fallbackUrl ?? stream.url;
 
-  // Playback state
+  // Playback state (initialized from persisted settings)
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.8);
-  const [muted, setMuted] = useState(false);
-  const [playbackRate, setPlaybackRate] = useState(1);
+  const [volume, setVolume] = useState(() => settings.defaultVideoVolume);
+  const [muted, setMuted] = useState(() => settings.startVideoMuted);
+  const [playbackRate, setPlaybackRate] = useState(() => settings.defaultPlaybackSpeed);
   const [videoError, setVideoError] = useState(false);
 
   // UI state
   const [controlsVisible, setControlsVisible] = useState(true);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [hoverBar, setHoverBar] = useState<{ percent: number; time: number } | null>(null);
-  const [selectedSubtitle, setSelectedSubtitle] = useState("Off");
+  const [selectedSubtitle, setSelectedSubtitle] = useState<string>(() => settings.defaultSubtitles);
   const [nextDismissed, setNextDismissed] = useState(false);
   const [skipFlash, setSkipFlash] = useState<"back" | "forward" | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -145,7 +147,12 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
 
   const remaining = duration > 0 ? Math.max(0, duration - currentTime) : Infinity;
   const showNextCard =
-    Boolean(nextEpisode) && !nextDismissed && duration > 0 && currentTime > 0 && remaining <= 10;
+    settings.autoplayNextEpisode &&
+    Boolean(nextEpisode) &&
+    !nextDismissed &&
+    duration > 0 &&
+    currentTime > 0 &&
+    remaining <= 10;
   const countdown = Number.isFinite(remaining) ? Math.ceil(remaining) : 0;
 
   const bumpActivity = useCallback(() => {
@@ -207,7 +214,7 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
     []
   );
 
-  // Load and autoplay when the source changes.
+  // Load and optionally autoplay when the source changes.
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !videoSrc) return;
@@ -216,13 +223,15 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
     setCurrentTime(0);
     setDuration(0);
     video.load();
-    const promise = video.play();
-    if (promise) {
-      promise.catch(() => {
-        // Autoplay can be blocked. The play button and keyboard still work.
-      });
+    if (settings.autoplayVideo) {
+      const promise = video.play();
+      if (promise) {
+        promise.catch(() => {
+          // Autoplay can be blocked. The play button and keyboard still work.
+        });
+      }
     }
-  }, [videoSrc]);
+  }, [videoSrc, settings.autoplayVideo]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -400,7 +409,7 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
   const handleEnded = () => {
     setIsPlaying(false);
     setControlsVisible(true);
-    if (isShow && safeEpIndex < episodes.length - 1) {
+    if (settings.autoplayNextEpisode && isShow && safeEpIndex < episodes.length - 1) {
       goToEpisode(safeEpIndex + 1);
     }
   };
@@ -810,6 +819,15 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
               onMouseMove={handleBarMove}
               onMouseLeave={() => setHoverBar(null)}
               onClick={handleBarClick}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  skipBy(-5);
+                } else if (e.key === "ArrowRight") {
+                  e.preventDefault();
+                  skipBy(5);
+                }
+              }}
               className="relative flex h-5 cursor-pointer items-center focus-visible:outline-none"
             >
               <div className="relative h-1 w-full overflow-hidden rounded-full bg-white/25 transition-all group-hover/seek:h-1.5">
@@ -859,6 +877,15 @@ export function MoviePlayer({ id, epParam, onExit }: MoviePlayerProps) {
                 </button>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMuted((value) => !value)}
+              aria-label={muted ? "Unmute" : "Mute"}
+              className={`${BOTTOM_ICON_BUTTON} sm:hidden`}
+            >
+              <VolumeIcon className="h-5 w-5" />
+            </button>
 
             <div className="hidden items-center gap-1 sm:flex">
               <button

@@ -1,3 +1,5 @@
+import { FALLBACK_MOVIES, FALLBACK_SERIES } from "./fallbackCatalog";
+
 export type MediaKind = "movie" | "tv";
 
 export interface MediaItem {
@@ -188,8 +190,10 @@ function parseAppleEntries(
 }
 
 async function fetchAppleRss(url: string): Promise<AppleRssEntry[]> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 5000);
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) return [];
     const data = await res.json();
     const entry = data?.feed?.entry;
@@ -197,6 +201,8 @@ async function fetchAppleRss(url: string): Promise<AppleRssEntry[]> {
     return Array.isArray(entry) ? entry : [entry];
   } catch {
     return [];
+  } finally {
+    window.clearTimeout(timer);
   }
 }
 
@@ -283,7 +289,7 @@ export async function loadLiveCatalog(): Promise<LiveCatalog> {
       movieMap.set(m.title.toLowerCase(), m);
     }
   }
-  const allMovies = Array.from(movieMap.values());
+  const allMovies = movieMap.size > 0 ? Array.from(movieMap.values()) : FALLBACK_MOVIES;
 
   // Merge unique TV series pool (all served from reliable is1-ssl.mzstatic.com + .m4v previews)
   const tvMap = new Map<string, MediaItem>();
@@ -292,7 +298,7 @@ export async function loadLiveCatalog(): Promise<LiveCatalog> {
       tvMap.set(s.title.toLowerCase(), s);
     }
   }
-  const allSeries = Array.from(tvMap.values());
+  const allSeries = tvMap.size > 0 ? Array.from(tvMap.values()) : FALLBACK_SERIES;
 
   // Christmas / Holiday prioritization
   const holidayMatches = allMovies.filter((m) =>
